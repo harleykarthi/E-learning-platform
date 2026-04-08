@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart AI LMS System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:linear-gradient(-45deg,#0f2027,#203a43,#2c5364);
+background-size:400% 400%;
+animation:gradientBG 15s ease infinite;
+color:white;
+}
+
+@keyframes gradientBG{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.navbar{
+background:rgba(0,0,0,0.6);
+padding:15px;
+display:none;
+}
+
+.navbar a{
+color:white;
+margin:12px;
+cursor:pointer;
+}
+
+.page{
+display:none;
+padding:40px;
+text-align:center;
+}
+
+.active{
+display:block;
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+padding:25px;
+margin:auto;
+width:320px;
+border-radius:15px;
+}
+
+input{
+width:90%;
+padding:12px;
+margin:10px;
+border-radius:8px;
+border:none;
+}
+
+button{
+padding:12px 25px;
+border:none;
+border-radius:8px;
+background:#00d4ff;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<div class="navbar" id="navbar">
+
+<a onclick="showPage('course')">📚 Courses</a>
+<a onclick="showPage('quiz')">🧠 Quiz</a>
+<a onclick="showPage('analytics')">📊 Graph</a>
+<a onclick="showPage('reward')">🏆 Rewards</a>
+<a onclick="logout()">🚪 Logout</a>
+
+</div>
+
+<!-- LOGIN -->
+
+<div id="login" class="page active">
+
+<h2>AI LMS Login</h2>
+
+<div class="card">
+
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p id="msg"></p>
+
+</div>
+</div>
+
+<!-- COURSE -->
+
+<div id="course" class="page">
+
+<h2>📚 Learning Courses</h2>
+
+<div id="courseList"></div>
+
+<br>
+
+<button onclick="startQuiz()">Start Quiz</button>
+
+</div>
+
+<!-- QUIZ -->
+
+<div id="quiz" class="page">
+
+<h2>🧠 Multiple Choice Quiz</h2>
+
+<p id="question"></p>
+
+<div id="options"></div>
+
+<p id="quizResult"></p>
+
+<p>Quiz Completed : <span id="quizCount">0</span>/10</p>
+
+</div>
+
+<!-- GRAPH -->
+
+<div id="analytics" class="page">
+
+<h2>📊 Learning Progress</h2>
+
+<canvas id="graphChart"></canvas>
+
+</div>
+
+<!-- REWARD -->
+
+<div id="reward" class="page">
+
+<h2>🏆 AI Certificate + Suggestion</h2>
+
+<h3>⭐ Points : <span id="points">50</span></h3>
+
+<h3 id="badge">Badge : Beginner</h3>
+
+<h3>🤖 AI Suggestion :</h3>
+<h3 id="aiSuggestion">Loading...</h3>
+
+<br>
+
+<button onclick="generateCertificate()">
+🎓 Export Certificate PDF
+</button>
+
+</div>
+
+<script>
+
+/* ===== Tracking Variables ===== */
+
+let courseViewCount=0;
+let quizCorrectCount=0;
+let learnedTopics=[];
+let quizIndex=0;
+let quizCount=0;
+let points=50;
+let askedQuestions=[];
+
+/* ===== Login ===== */
+
+function login(){
+
+let u=document.getElementById("username").value;
+let p=document.getElementById("password").value;
+
+if(u==="student" && p==="1234"){
+
+document.getElementById("navbar").style.display="block";
+
+showPage("course");
+
+loadCourses();
+loadQuiz();
+
+}
+else{
+alert("Invalid Login");
+}
+
+}
+
+/* Navigation */
+
+function showPage(p){
+
+let pages=document.getElementsByClassName("page");
+
+for(let x of pages){
+x.classList.remove("active");
+}
+
+document.getElementById(p).classList.add("active");
+
+}
+
+/* Logout */
+
+function logout(){
+location.reload();
+}
+
+/* ===== Course List ===== */
+
+let courses=[
+["Python Basics","https://www.w3schools.com/python/"],
+["Machine Learning","https://www.coursera.org/learn/machine-learning"],
+["Data Science","https://www.kaggle.com/learn"],
+["AI Basics","https://www.edx.org/learn/artificial-intelligence"],
+["Deep Learning","https://www.deeplearning.ai/"],
+["Java Programming","https://www.w3schools.com/java/"],
+["HTML Basics","https://www.w3schools.com/html/"],
+["CSS Design","https://www.w3schools.com/css/"],
+["JavaScript","https://www.w3schools.com/js/"],
+["SQL Database","https://www.w3schools.com/sql/"]
+];
+
+function loadCourses(){
+
+let box=document.getElementById("courseList");
+box.innerHTML="";
+
+courses.forEach(c=>{
+
+box.innerHTML+=`
+<div class="card">
+<h3>${c[0]}</h3>
+<button onclick="studyCourse('${c[0]}','${c[1]}')">
+📖 Study Course
+</button>
+</div>
+`;
+
+});
+
+}
+
+/* Study Tracking */
+
+function studyCourse(topic,link){
+
+window.open(link);
+
+courseViewCount++;
+
+if(!learnedTopics.includes(topic)){
+learnedTopics.push(topic);
+}
+
+updateAISuggestion();
+checkPerformanceLevel();
+
+}
+
+/* ===== Quiz Database ===== */
+
+let quizBank=[
+{q:"What is AI?",options:["Machine Intelligence","Human Work","Animal Activity","Manual Process"],answer:"Machine Intelligence"},
+{q:"Python is ___ language?",options:["Programming","Cooking","Driving","Music"],answer:"Programming"},
+{q:"HTML stands for?",options:["Hyper Text Markup Language","High Tech Machine","Home Tool Markup","None"],answer:"Hyper Text Markup Language"},
+{q:"CSS is used for?",options:["Styling Web","Database","Server","Network"],answer:"Styling Web"},
+{q:"JavaScript is used for?",options:["Web Programming","Cooking","Math","Science"],answer:"Web Programming"},
+{q:"Cloud computing uses?",options:["Internet Server","Local Machine","Hardware Only","Manual Storage"],answer:"Internet Server"},
+{q:"Data science studies?",options:["Data Analysis","Painting","Music","Sports"],answer:"Data Analysis"},
+{q:"Blockchain stores?",options:["Distributed Ledger","Image Data","Sound Data","Text Only"],answer:"Distributed Ledger"},
+{q:"IoT connects?",options:["Smart Devices","Animals","Books","Trees"],answer:"Smart Devices"},
+{q:"Deep learning uses?",options:["Neural Network","Manual Coding","Mechanical Work","None"],answer:"Neural Network"}
+];
+
+/* Unique Quiz Loader */
+
+function loadQuiz(){
+
+if(askedQuestions.length>=10){
+document.getElementById("quizResult").innerHTML=
+"🎯 Quiz Completed";
+return;
+}
+
+let available=quizBank.filter((q,index)=>
+!askedQuestions.includes(index)
+);
+
+let randomIndex=Math.floor(Math.random()*available.length);
+
+let questionObj=available[randomIndex];
+
+let questionIndex=quizBank.indexOf(questionObj);
+
+askedQuestions.push(questionIndex);
+
+let q=questionObj;
+
+document.getElementById("question").innerHTML=q.q;
+
+let html="";
+
+q.options.forEach(opt=>{
+html+=`
+<button onclick="checkAnswer('${opt}')">
+${opt}
+</button><br><br>
+`;
+});
+
+document.getElementById("options").innerHTML=html;
+
+}
+
+/* Quiz Answer */
+
+function checkAnswer(selected){
+
+let correct=quizBank[askedQuestions[askedQuestions.length-1]].answer;
+
+if(selected===correct){
+
+points+=10;
+quizCorrectCount++;
+
+document.getElementById("quizResult").innerHTML="✅ Correct Answer";
+
+}
+else{
+
+points-=5;
+document.getElementById("quizResult").innerHTML="❌ Wrong Answer";
+
+}
+
+quizCount++;
+
+document.getElementById("quizCount").innerHTML=quizCount;
+document.getElementById("points").innerHTML=points;
+
+updateGraph();
+checkPerformanceLevel();
+updateAISuggestion();
+
+loadQuiz();
+
+}
+
+/* Performance Level */
+
+function getLevel(){
+
+if(points>=80) return "🔥 High Score Expert";
+if(points>=50) return "⭐ Average Learner";
+if(points>=30) return "🌱 Beginner Learner";
+
+return "📘 Need Practice";
+}
+
+function checkPerformanceLevel(){
+
+document.getElementById("badge").innerHTML=
+"Badge : "+getLevel();
+
+}
+
+/* AI Suggestion Engine */
+
+function updateAISuggestion(){
+
+let suggestion="Start Basic Programming Course";
+
+if(points>=80){
+suggestion="🔥 Recommended: Advanced Machine Learning + Deep Learning";
+}
+else if(points>=50){
+suggestion="⭐ Recommended: Intermediate AI + Data Science";
+}
+else if(points>=30){
+suggestion="🌱 Recommended: Basic Programming Practice";
+}
+
+document.getElementById("aiSuggestion").innerHTML=suggestion;
+
+}
+
+/* Certificate Generator */
+
+function generateCertificate(){
+
+const { jsPDF } = window.jspdf;
+
+let doc=new jsPDF();
+
+doc.text("🎓 AI Smart Learning Certificate",20,20);
+
+doc.text("Performance Level : "+getLevel(),20,40);
+doc.text("Points Score : "+points,20,50);
+doc.text("Courses Viewed : "+courseViewCount,20,60);
+
+doc.save("AI_Certificate.pdf");
+
+}
+
+/* Graph */
+
+function updateGraph(){
+
+let ctx=document.getElementById("graphChart");
+
+if(!ctx) return;
+
+new Chart(ctx,{
+type:'line',
+data:{
+labels:["Start","Learning","Quiz","Progress","Score"],
+datasets:[{
+label:"Learning Progress",
+data:[0,points,points+5,points+8,points+10]
+}]
+}
+});
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+pip install flask_sqlalchemy
+pip install flask flask_sqlalchemy werkzeug
+pip install flask flask_sqlalchemy reportlab opencv-python numpy pandas matplotlib
+
+username:student
+Pasword:1234

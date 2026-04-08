@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart AI E-Learning System</title>
+
+<style>
+
+/* ===== Background Animation ===== */
+
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(-45deg,#0f2027,#203a43,#2c5364);
+    background-size:400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color:white;
+}
+
+@keyframes gradientBG{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* ===== Container ===== */
+
+.page{
+    display:none;
+    padding:40px;
+    text-align:center;
+}
+
+.active{
+    display:block;
+}
+
+/* ===== Login Box ===== */
+
+.login-box{
+    width:300px;
+    margin:auto;
+    background:rgba(0,0,0,0.4);
+    padding:30px;
+    border-radius:15px;
+}
+
+input{
+    width:90%;
+    padding:12px;
+    margin:10px;
+    border-radius:8px;
+    border:none;
+}
+
+/* Buttons */
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:8px;
+    background:#00d4ff;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#00aacc;
+}
+
+/* Navigation */
+
+.navbar{
+    background:rgba(0,0,0,0.5);
+    padding:15px;
+}
+
+.navbar a{
+    color:white;
+    margin:15px;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+/* Cards */
+
+.card{
+    background:rgba(255,255,255,0.1);
+    padding:25px;
+    margin:20px;
+    border-radius:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<div class="navbar">
+<a href="#" onclick="showPage('login')">Login</a>
+<a href="#" onclick="showPage('learning')">Learning</a>
+<a href="#" onclick="showPage('quiz')">Quiz</a>
+<a href="#" onclick="showPage('analytics')">Analytics</a>
+<a href="#" onclick="showPage('recommend')">AI Recommendation</a>
+<a href="#" onclick="showPage('reward')">Rewards</a>
+</div>
+
+<!-- ===== LOGIN PAGE ===== -->
+
+<div id="login" class="page active">
+
+<h2>Student Login</h2>
+
+<div class="login-box">
+<input id="username" placeholder="Username"><br>
+<input id="password" type="password" placeholder="Password"><br>
+
+<button onclick="login()">Login</button>
+
+<p id="loginMsg"></p>
+</div>
+
+</div>
+
+<!-- ===== LEARNING PAGE ===== -->
+
+<div id="learning" class="page">
+
+<h2>📚 Learning Materials</h2>
+
+<div class="card">
+<p>Python Programming Basics</p>
+<p>Machine Learning Introduction</p>
+<p>Data Science Fundamentals</p>
+</div>
+
+</div>
+
+<!-- ===== QUIZ PAGE ===== -->
+
+<div id="quiz" class="page">
+
+<h2>🧠 Quiz Activity</h2>
+
+<div class="card">
+
+<p>Question: What is AI?</p>
+
+<button onclick="quizAnswer(true)">Machine Intelligence</button>
+<button onclick="quizAnswer(false)">Human Activity</button>
+
+<p id="quizResult"></p>
+
+</div>
+</div>
+
+<!-- ===== ANALYTICS PAGE ===== -->
+
+<div id="analytics" class="page">
+
+<h2>📊 Learning Analytics</h2>
+
+<div class="card">
+<p>Course Completion : 78%</p>
+<p>Quiz Performance : 85%</p>
+<p>Activity Score : 90%</p>
+</div>
+
+</div>
+
+<!-- ===== AI RECOMMENDATION ===== -->
+
+<div id="recommend" class="page">
+
+<h2>🤖 AI Recommendation System</h2>
+
+<div class="card">
+<p>Recommended Course :</p>
+<h3>Advanced Machine Learning</h3>
+<p>Based on your learning history.</p>
+</div>
+
+</div>
+
+<!-- ===== REWARD PAGE ===== -->
+
+<div id="reward" class="page">
+
+<h2>🏆 Reward Dashboard</h2>
+
+<div class="card">
+<h3>⭐ Points Earned : <span id="points">50</span></h3>
+<p>Badges : Beginner Learner</p>
+</div>
+
+</div>
+
+<script>
+
+/* ===== Page Navigation ===== */
+
+function showPage(page){
+
+let pages=document.getElementsByClassName("page");
+
+for(let p of pages){
+p.classList.remove("active");
+}
+
+document.getElementById(page).classList.add("active");
+
+}
+
+/* ===== Login Validation ===== */
+
+function login(){
+
+let u=document.getElementById("username").value;
+let p=document.getElementById("password").value;
+
+if(u==="student" && p==="1234"){
+document.getElementById("loginMsg").innerHTML="✅ Login Successful";
+showPage("learning");
+}
+else{
+document.getElementById("loginMsg").innerHTML="❌ Invalid Login";
+}
+
+}
+
+/* ===== Quiz System ===== */
+
+let points=50;
+
+function quizAnswer(correct){
+
+let result=document.getElementById("quizResult");
+
+if(correct){
+points+=10;
+result.innerHTML="✅ Correct Answer";
+}
+else{
+points-=5;
+result.innerHTML="❌ Wrong Answer";
+}
+
+document.getElementById("points").innerHTML=points;
+
+}
+
+</script>
+
+</body>
+</html>

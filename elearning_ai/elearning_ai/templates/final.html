@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart AI E-Learning System</title>
+
+<style>
+
+/* ===== Background ===== */
+
+body{
+font-family:Arial;
+margin:0;
+background:linear-gradient(-45deg,#0f2027,#203a43,#2c5364);
+background-size:400% 400%;
+animation:gradientBG 15s ease infinite;
+color:white;
+}
+
+@keyframes gradientBG{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+/* ===== Navigation ===== */
+
+.navbar{
+background:rgba(0,0,0,0.5);
+padding:15px;
+display:none;
+}
+
+.navbar a{
+color:white;
+margin:15px;
+text-decoration:none;
+font-weight:bold;
+}
+
+/* ===== Pages ===== */
+
+.page{
+display:none;
+padding:40px;
+text-align:center;
+}
+
+.active{
+display:block;
+}
+
+/* ===== Cards ===== */
+
+.card{
+background:rgba(255,255,255,0.1);
+padding:25px;
+margin:20px auto;
+width:300px;
+border-radius:15px;
+}
+
+/* ===== Inputs ===== */
+
+input{
+width:90%;
+padding:12px;
+margin:10px;
+border-radius:8px;
+border:none;
+}
+
+button{
+padding:12px 25px;
+border:none;
+border-radius:8px;
+background:#00d4ff;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{
+background:#00aacc;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar" id="navbar">
+
+<a href="#" onclick="showPage('learning')">📚 Courses</a>
+<a href="#" onclick="showPage('analytics')">📊 Analytics</a>
+<a href="#" onclick="showPage('reward')">🏆 Rewards</a>
+
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="login" class="page active">
+
+<h2>Student Login</h2>
+
+<div class="card">
+
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p id="loginMsg"></p>
+
+</div>
+</div>
+
+<!-- LEARNING PAGE -->
+<div id="learning" class="page">
+
+<h2>📚 Smart Courses</h2>
+
+<div id="courseList"></div>
+
+</div>
+
+<!-- ANALYTICS PAGE -->
+<div id="analytics" class="page">
+
+<h2>📊 Learning Analytics</h2>
+
+<div class="card">
+<p>Course Completion : 80%</p>
+<p>Quiz Performance : 85%</p>
+<p>Activity Score : <span id="points">50</span></p>
+</div>
+
+</div>
+
+<!-- REWARD PAGE -->
+<div id="reward" class="page">
+
+<h2>🏆 Reward Dashboard</h2>
+
+<div class="card">
+<h3>⭐ Points : <span id="points2">50</span></h3>
+<p>Badge : Beginner Learner</p>
+</div>
+
+</div>
+
+<script>
+
+/* ===== Navigation ===== */
+
+function showPage(page){
+
+let pages=document.getElementsByClassName("page");
+
+for(let p of pages){
+p.classList.remove("active");
+}
+
+document.getElementById(page).classList.add("active");
+
+}
+
+/* ===== Login ===== */
+
+function login(){
+
+let u=document.getElementById("username").value;
+let p=document.getElementById("password").value;
+
+if(u==="student" && p==="1234"){
+
+document.getElementById("loginMsg").innerHTML="✅ Login Success";
+
+/* Show Menu */
+document.getElementById("navbar").style.display="block";
+
+/* Load Courses */
+loadCourses();
+
+showPage("learning");
+
+}
+else{
+document.getElementById("loginMsg").innerHTML="❌ Invalid Login";
+}
+
+}
+
+/* ===== Course Database (20 Courses) ===== */
+
+let points=50;
+
+let courses=[
+{ name:"Python Basics", link:"https://www.w3schools.com/python/" , question:"What is Python?" , answer:"programming"},
+{ name:"Machine Learning", link:"https://www.coursera.org/learn/machine-learning" , question:"ML is used for?" , answer:"data"},
+{ name:"Data Science", link:"https://www.kaggle.com/learn/data-science" , question:"Data Science studies?" , answer:"data"},
+{ name:"Artificial Intelligence", link:"https://www.edx.org/learn/artificial-intelligence" , question:"AI means?" , answer:"machine"},
+{ name:"Deep Learning", link:"https://www.deeplearning.ai/" , question:"Deep learning uses?" , answer:"neural"},
+{ name:"Java Programming", link:"https://www.w3schools.com/java/" , question:"Java is?" , answer:"oop"},
+{ name:"HTML Basics", link:"https://www.w3schools.com/html/" , question:"HTML stands for?" , answer:"hyper"},
+{ name:"CSS Design", link:"https://www.w3schools.com/css/" , question:"CSS is used for?" , answer:"style"},
+{ name:"JavaScript", link:"https://www.w3schools.com/js/" , question:"JS is?" , answer:"web"},
+{ name:"Database SQL", link:"https://www.w3schools.com/sql/" , question:"SQL used for?" , answer:"database"},
+{ name:"Cloud Computing", link:"https://aws.amazon.com/training/" , question:"Cloud means?" , answer:"internet"},
+{ name:"Cyber Security", link:"https://www.coursera.org/articles/cybersecurity" , question:"Security protects?" , answer:"system"},
+{ name:"Data Mining", link:"https://www.ibm.com/topics/data-mining" , question:"Mining means?" , answer:"pattern"},
+{ name:"Big Data", link:"https://www.oracle.com/big-data/" , question:"Big data is?" , answer:"large"},
+{ name:"Blockchain", link:"https://www.ibm.com/topics/blockchain" , question:"Blockchain is?" , answer:"ledger"},
+{ name:"IoT Basics", link:"https://www.oracle.com/internet-of-things/" , question:"IoT connects?" , answer:"devices"},
+{ name:"React JS", link:"https://react.dev/" , question:"React is?" , answer:"library"},
+{ name:"Node JS", link:"https://nodejs.org/" , question:"NodeJS runs?" , answer:"server"},
+{ name:"AI Ethics", link:"https://www.ibm.com/topics/ai-ethics" , question:"Ethics means?" , answer:"moral"},
+{ name:"Statistics", link:"https://www.khanacademy.org/math/statistics-probability" , question:"Statistics studies?" , answer:"data"}
+];
+
+/* ===== Load Courses ===== */
+
+function loadCourses(){
+
+let container=document.getElementById("courseList");
+
+container.innerHTML="";
+
+courses.forEach((c,i)=>{
+
+container.innerHTML+=`
+<div class="card">
+<h3>${c.name}</h3>
+<button onclick="startStudy(${i})">📖 Start Study</button>
+</div>
+`;
+
+});
+
+}
+
+/* ===== Study Flow ===== */
+
+function startStudy(index){
+
+let course=courses[index];
+
+/* Open Study Link */
+window.open(course.link,"_blank");
+
+/* Question After 3 Seconds */
+setTimeout(()=>{
+
+let user=prompt(course.question);
+
+if(user && user.toLowerCase().includes(course.answer)){
+alert("✅ Correct Answer +10 Points");
+points+=10;
+}
+else{
+alert("❌ Wrong Answer");
+points-=5;
+}
+
+document.getElementById("points").innerHTML=points;
+document.getElementById("points2").innerHTML=points;
+
+},3000);
+
+}
+
+</script>
+
+</body>
+</html>
